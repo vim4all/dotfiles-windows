@@ -13,12 +13,12 @@ $short = (Split-Path $here -Leaf) -in 'linux', 'windows', 'macos'
 
 function RepoName($p) { if ($p -eq 'linux') { 'dotfiles' } else { "dotfiles-$p" } }
 
-function ToWsl($path) { (& wsl.exe -e wslpath -a ($path -replace '\\', '/')).Trim() }
+function ToWsl($path) { (& wsl.exe --cd ~ -e wslpath -a ($path -replace '\\', '/')).Trim() }
 
 # Run git in a repo: through WSL for the Linux one, Git for Windows otherwise
 function G($p, $dir) {
     $rest = $args
-    if ($p -eq 'linux') { & wsl.exe -e git -C (ToWsl $dir) @rest } else { & git -C $dir @rest }
+    if ($p -eq 'linux') { & wsl.exe --cd ~ -e git -C (ToWsl $dir) @rest } else { & git -C $dir @rest }
 }
 
 foreach ($p in 'linux', 'windows', 'macos') {
@@ -32,7 +32,7 @@ foreach ($p in 'linux', 'windows', 'macos') {
         $dir = Join-Path $root $n
         $url = "https://github.com/vim4all/$(RepoName $p).git"
         Write-Host "-- ${p}: cloning into $dir"
-        if ($p -eq 'linux') { & wsl.exe -e git clone --recurse-submodules -q $url (ToWsl $dir) }
+        if ($p -eq 'linux') { & wsl.exe --cd ~ -e git clone --recurse-submodules -q $url (ToWsl $dir) }
         else { & git clone -q $url $dir }
         if ($LASTEXITCODE) { continue }
     }
@@ -71,7 +71,7 @@ foreach ($n in 'linux', 'dotfiles') {
     $check = Join-Path $root "$n\tools\keymap-check.py"
     if (Test-Path $check) {
         Write-Host "`n-- window-manager keys (tools/keymap-check.py --all for the full table)"
-        & wsl.exe -e python3 (ToWsl $check) --root (ToWsl $root) | Select-Object -Last 1
+        & wsl.exe --cd ~ -e python3 (ToWsl $check) --root (ToWsl $root) | Select-Object -Last 1
         break
     }
 }
