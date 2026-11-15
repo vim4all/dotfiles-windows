@@ -1,8 +1,8 @@
 # dotfiles · Windows
 
 The Windows side of my desktop: the same keys and look as the
-[Linux dotfiles](https://github.com/vim4all/dotfiles) (i3) and the macOS ones
-(AeroSpace). Terminal work happens in WSL, which uses the Linux dotfiles as-is.
+[Linux dotfiles](https://github.com/vim4all/dotfiles) (i3) and the
+[macOS ones](https://github.com/vim4all/dotfiles-macos) (AeroSpace). Terminal work happens in WSL, which uses the Linux dotfiles as-is.
 
 | Linux (i3) | Windows | Config here |
 |---|---|---|
@@ -46,11 +46,33 @@ Not available in GlazeWM: tabbed/stacking layouts (`Alt+W`/`Alt+S`), focus paren
 ## Install
 
 ```powershell
+git clone https://github.com/vim4all/dotfiles-windows.git D:\dotfiles\windows
+cd D:\dotfiles\windows
 .\install.ps1 -Deps   # winget: GlazeWM, Flow Launcher; then the steps below
 .\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Flow theme, start at sign-in
+.\sync.ps1 -Clone     # the Linux and macOS repos next to this one (D:\dotfiles\linux, \macos)
 ```
 
-In WSL, clone the Linux dotfiles and run its `install.sh` for tmux, nvim and bash.
+Then in WSL, link the Linux repo (it is now at `/mnt/d/dotfiles/linux`) and run its installer
+for tmux, nvim and bash:
+
+```bash
+ln -s /mnt/d/dotfiles/linux ~/dotfiles && cd ~/dotfiles && ./install.sh --deps
+```
+
+Flow Launcher settings by hand: Theme = Catppuccin Mocha, hotkey empty (GlazeWM opens Flow on `Alt+D`).
+
+## Keeping the three repos in step
+
+```powershell
+.\sync.ps1            # pull all three repos, list commits not pushed, check the Alt keys match
+.\sync.ps1 -Push      # also push the clean ones that are ahead
+```
+
+Git for the Linux repo runs inside WSL (it has symlinks). The key check lists the
+`Alt` keys that are not bound in i3, GlazeWM and AeroSpace alike; the full table is
+`wsl python3 ../linux/tools/keymap-check.py --all`. More in the Linux README's
+[Three platforms](https://github.com/vim4all/dotfiles#three-platforms).
 
 ## Look
 
