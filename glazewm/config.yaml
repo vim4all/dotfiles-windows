@@ -1,0 +1,269 @@
+# ╔══════════════════════════════════════════════════════════╗
+# ║   GlazeWM — i3 conventions (vim4all/dotfiles), Catppuccin  ║
+# ║   Mocha. $mod = Alt (i3 uses Super).                       ║
+# ╚══════════════════════════════════════════════════════════╝
+# Original default config: config.default.yaml (same folder).
+#
+# Catppuccin Mocha palette used below:
+#   mauve #cba6f7 (accent)   surface1 #45475a   surface0 #313244
+#   red   #f38ba8            base     #1e1e2e   mantle   #181825
+#
+# i3 features with no GlazeWM equivalent (not mapped):
+#   stacking/tabbed layouts (mod+s / mod+w), focus parent (mod+a),
+#   scratchpad (mod+minus), rofi launcher/switcher (mod+d / mod+Tab).
+
+general:
+  # Zebar = bar; Flow Launcher = program picker on Alt+D (i3: rofi).
+  startup_commands:
+    - 'shell-exec zebar'
+    - 'shell-exec %LOCALAPPDATA%\FlowLauncher\Flow.Launcher.exe'
+  shutdown_commands: ['shell-exec taskkill /IM zebar.exe /F']
+  config_reload_commands: []
+
+  # i3: focus_follows_mouse no
+  focus_follows_cursor: false
+
+  # i3: workspace_auto_back_and_forth yes
+  toggle_workspace_on_refocus: true
+
+  cursor_jump:
+    enabled: true
+    trigger: 'monitor_focus'
+
+  hide_method: 'cloak'
+  show_all_in_taskbar: false
+
+# i3: gaps inner 4 / outer 4, smart_gaps on
+gaps:
+  scale_with_dpi: true
+  inner_gap: '4px'
+  outer_gap:
+    # Top leaves room for the Zebar bar (i3: bar position top).
+    top: '44px'
+    right: '4px'
+    bottom: '4px'
+    left: '4px'
+  # smart_gaps: a lone window gets no side/bottom gaps.
+  single_window_outer_gap:
+    top: '40px'
+    right: '0px'
+    bottom: '0px'
+    left: '0px'
+
+# i3: client.focused $mauve / client.unfocused $surface0, pixel borders.
+window_effects:
+  focused_window:
+    border:
+      enabled: true
+      color: '#cba6f7'
+    # i3 uses `default_border pixel` (no title bars). Set to true for the
+    # full look; some apps render badly without their title bar.
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: true
+      style: 'square'
+    transparency:
+      enabled: false
+      opacity: '95%'
+
+  other_windows:
+    border:
+      enabled: true
+      color: '#313244'
+    hide_title_bar:
+      enabled: false
+    corner_style:
+      enabled: true
+      style: 'square'
+    transparency:
+      enabled: false
+      opacity: '0%'
+
+window_behavior:
+  initial_state: 'tiling'
+  state_defaults:
+    floating:
+      centered: true
+      shown_on_top: false
+    fullscreen:
+      maximized: false
+      shown_on_top: false
+
+# i3 workspace map: 1-3 development, 4+ everything else.
+workspaces:
+  - name: '1'
+    display_name: '1: dev'
+  - name: '2'
+    display_name: '2: dev'
+  - name: '3'
+    display_name: '3: ref'
+  - name: '4'
+    display_name: '4: web'
+  - name: '5'
+    display_name: '5: chat'
+  - name: '6'
+    display_name: '6: media'
+  - name: '7'
+    display_name: '7: eda'
+  - name: '8'
+  - name: '9'
+  - name: '10'
+    display_name: '10: sys'
+
+window_rules:
+  - commands: ['ignore']
+    match:
+      - window_process: { equals: 'zebar' }
+      # Flow Launcher = program picker on Alt+D (i3: rofi -show drun).
+      - window_process: { equals: 'Flow.Launcher' }
+      - window_title: { regex: '[Pp]icture.in.[Pp]icture' }
+        window_class: { regex: 'Chrome_WidgetWin_1|MozillaDialogClass' }
+      - window_process: { equals: 'PowerToys' }
+        window_class: { regex: 'HwndWrapper\[PowerToys\.PowerAccent.*?\]' }
+      - window_title: { equals: 'Command Palette' }
+        window_class: { equals: 'WinUIDesktopWin32WindowClass' }
+      - window_process: { equals: 'PowerToys' }
+        window_title: { regex: '.*? - Peek' }
+      - window_process: { equals: 'Lively' }
+        window_class: { regex: 'HwndWrapper' }
+      - window_process: { equals: 'EXCEL' }
+        window_class: { not_regex: 'XLMAIN' }
+      - window_process: { equals: 'WINWORD' }
+        window_class: { not_regex: 'OpusApp' }
+      - window_process: { equals: 'POWERPNT' }
+        window_class: { not_regex: 'PPTFrameClass' }
+
+binding_modes:
+  # i3 mode "resize": h/l shrink/grow width, k/j shrink/grow height.
+  - name: 'resize'
+    keybindings:
+      - commands: ['resize --width -10%']
+        bindings: ['h', 'left']
+      - commands: ['resize --height +10%']
+        bindings: ['j', 'down']
+      - commands: ['resize --height -10%']
+        bindings: ['k', 'up']
+      - commands: ['resize --width +10%']
+        bindings: ['l', 'right']
+      - commands: ['wm-disable-binding-mode --name resize']
+        bindings: ['escape', 'enter', 'alt+r']
+
+keybindings:
+  # ── Applications ────────────────────────────────────────────
+  # i3: $mod+Return terminal
+  - commands: ['shell-exec wt']
+    bindings: ['alt+enter']
+  # i3: $mod+d rofi -show drun. Running Flow again shows its search box;
+  # Flow's own hotkey is cleared so the two don't compete for Alt+D.
+  - commands: ['shell-exec %LOCALAPPDATA%\FlowLauncher\Flow.Launcher.exe']
+    bindings: ['alt+d']
+  # i3: $mod+Shift+q kill
+  - commands: ['close']
+    bindings: ['alt+shift+q']
+
+  # ── Focus ───────────────────────────────────────────────────
+  - commands: ['focus --direction left']
+    bindings: ['alt+h', 'alt+left']
+  - commands: ['focus --direction down']
+    bindings: ['alt+j', 'alt+down']
+  - commands: ['focus --direction up']
+    bindings: ['alt+k', 'alt+up']
+  - commands: ['focus --direction right']
+    bindings: ['alt+l', 'alt+right']
+
+  # ── Move ────────────────────────────────────────────────────
+  - commands: ['move --direction left']
+    bindings: ['alt+shift+h', 'alt+shift+left']
+  - commands: ['move --direction down']
+    bindings: ['alt+shift+j', 'alt+shift+down']
+  - commands: ['move --direction up']
+    bindings: ['alt+shift+k', 'alt+shift+up']
+  - commands: ['move --direction right']
+    bindings: ['alt+shift+l', 'alt+shift+right']
+
+  # ── Splits ──────────────────────────────────────────────────
+  # i3: $mod+b split h — next window opens to the right
+  - commands: ['set-tiling-direction horizontal']
+    bindings: ['alt+b']
+  # i3: $mod+v split v — next window opens below
+  - commands: ['set-tiling-direction vertical']
+    bindings: ['alt+v']
+
+  # ── Layout ──────────────────────────────────────────────────
+  # i3: $mod+e layout toggle split
+  - commands: ['toggle-tiling-direction']
+    bindings: ['alt+e']
+  - commands: ['toggle-fullscreen']
+    bindings: ['alt+f']
+  # i3: $mod+Shift+space floating toggle
+  - commands: ['toggle-floating --centered']
+    bindings: ['alt+shift+space']
+  # i3: $mod+space focus mode_toggle (tiling <-> floating)
+  - commands: ['wm-cycle-focus']
+    bindings: ['alt+space']
+  # i3: $mod+r resize mode
+  - commands: ['wm-enable-binding-mode --name resize']
+    bindings: ['alt+r']
+
+  # ── Workspaces ──────────────────────────────────────────────
+  # i3: $mod+Escape workspace back_and_forth
+  - commands: ['focus --recent-workspace']
+    bindings: ['alt+escape']
+
+  - commands: ['focus --workspace 1']
+    bindings: ['alt+1']
+  - commands: ['focus --workspace 2']
+    bindings: ['alt+2']
+  - commands: ['focus --workspace 3']
+    bindings: ['alt+3']
+  - commands: ['focus --workspace 4']
+    bindings: ['alt+4']
+  - commands: ['focus --workspace 5']
+    bindings: ['alt+5']
+  - commands: ['focus --workspace 6']
+    bindings: ['alt+6']
+  - commands: ['focus --workspace 7']
+    bindings: ['alt+7']
+  - commands: ['focus --workspace 8']
+    bindings: ['alt+8']
+  - commands: ['focus --workspace 9']
+    bindings: ['alt+9']
+  - commands: ['focus --workspace 10']
+    bindings: ['alt+0']
+
+  # i3: move container to workspace (focus stays where it is)
+  - commands: ['move --workspace 1']
+    bindings: ['alt+shift+1']
+  - commands: ['move --workspace 2']
+    bindings: ['alt+shift+2']
+  - commands: ['move --workspace 3']
+    bindings: ['alt+shift+3']
+  - commands: ['move --workspace 4']
+    bindings: ['alt+shift+4']
+  - commands: ['move --workspace 5']
+    bindings: ['alt+shift+5']
+  - commands: ['move --workspace 6']
+    bindings: ['alt+shift+6']
+  - commands: ['move --workspace 7']
+    bindings: ['alt+shift+7']
+  - commands: ['move --workspace 8']
+    bindings: ['alt+shift+8']
+  - commands: ['move --workspace 9']
+    bindings: ['alt+shift+9']
+  - commands: ['move --workspace 10']
+    bindings: ['alt+shift+0']
+
+  # ── WM control ──────────────────────────────────────────────
+  # i3: $mod+Shift+c reload
+  - commands: ['wm-reload-config']
+    bindings: ['alt+shift+c']
+  # i3: $mod+Shift+r restart (closest: redraw all windows)
+  - commands: ['wm-redraw']
+    bindings: ['alt+shift+r']
+  # i3: $mod+Shift+e exit
+  - commands: ['wm-exit']
+    bindings: ['alt+shift+e']
+  # Windows-only escape hatch: pause all WM keybindings until pressed again.
+  - commands: ['wm-toggle-pause']
+    bindings: ['alt+shift+p']

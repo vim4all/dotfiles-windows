@@ -1,0 +1,38 @@
+# Set up these dotfiles on Windows.
+#   .\install.ps1            point GlazeWM at this repo, install the Flow theme
+#   .\install.ps1 -Deps      also install GlazeWM, Zebar and Flow Launcher (winget)
+#
+# GlazeWM reads its config from $env:GLAZEWM_CONFIG_PATH, so the repo file is
+# used directly (no copy, no symlink - symlinks need admin or Developer Mode).
+# Flow Launcher only loads themes from its own folder, so the theme is copied.
+param([switch]$Deps)
+$ErrorActionPreference = 'Stop'
+$repo = $PSScriptRoot
+
+if ($Deps) {
+    winget install --id glzr-io.glazewm -e
+    winget install --id Flow-Launcher.Flow-Launcher -e
+}
+
+# GlazeWM: use the repo config (user environment variable, read at GlazeWM start)
+$cfg = Join-Path $repo 'glazewm\config.yaml'
+[Environment]::SetEnvironmentVariable('GLAZEWM_CONFIG_PATH', $cfg, 'User')
+Write-Host "GLAZEWM_CONFIG_PATH = $cfg (restart GlazeWM to pick it up)"
+
+# Flow Launcher: Catppuccin Mocha theme
+$themes = Join-Path $env:APPDATA 'FlowLauncher\Themes'
+New-Item -ItemType Directory -Force $themes | Out-Null
+Copy-Item (Join-Path $repo 'flowlauncher\Themes\*.xaml') $themes -Force
+Write-Host "Flow theme copied to $themes"
+Write-Host "In Flow settings: Theme = Catppuccin Mocha, hotkey empty (GlazeWM opens Flow on Alt+D)"
+
+# Start GlazeWM at sign-in (it starts Zebar and Flow Launcher itself)
+$startup = [Environment]::GetFolderPath('Startup')
+$lnk = Join-Path $startup 'GlazeWM.lnk'
+if (-not (Test-Path $lnk)) {
+    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+    $s.TargetPath = 'C:\Program Files\glzr.io\GlazeWM\glazewm.exe'
+    $s.WorkingDirectory = 'C:\Program Files\glzr.io\GlazeWM'
+    $s.Save()
+    Write-Host "GlazeWM added to sign-in startup"
+}
