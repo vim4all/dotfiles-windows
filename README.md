@@ -39,7 +39,7 @@ The Windows side of my desktop: the same keys and look as the
 | `Alt + D` | Flow Launcher (program picker) |
 | `Alt + Shift + Q` | close window |
 | `Alt + Shift + C` / `R` / `E` | reload config / redraw / exit GlazeWM |
-| `Alt + Shift + P` | pause all GlazeWM keys (Windows-only escape hatch) |
+| `Alt + Shift + Esc` | pause all GlazeWM keys until pressed again (Windows-only escape hatch) |
 
 Not available in GlazeWM: tabbed/stacking layouts (`Alt+W`/`Alt+S`), focus parent, scratchpad.
 

@@ -265,5 +265,6 @@ keybindings:
   - commands: ['wm-exit']
     bindings: ['alt+shift+e']
   # Windows-only escape hatch: pause all WM keybindings until pressed again.
+  # Not Alt+Shift+P: that is the full project picker on i3.
   - commands: ['wm-toggle-pause']
-    bindings: ['alt+shift+p']
+    bindings: ['alt+shift+escape']
