@@ -1,0 +1,163 @@
+/*
+ * GlazeWM top bar, Catppuccin Mocha: the same colours as the i3 bar
+ * (linux/i3/.config/i3/config, bar { colors { ... } }).
+ * Icons: Nerd Font classes from the webfont below (cheat sheet: nerdfonts.com).
+ */
+@import 'https://www.nerdfonts.com/assets/css/webfont.css';
+
+:root {
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --overlay0: #6c7086;
+  --overlay1: #7f849c;
+  --text: #cdd6f4;
+  --subtext0: #a6adc8;
+  --mauve: #cba6f7;
+  --peach: #fab387;
+  --red: #f38ba8;
+  --green: #a6e3a1;
+  --yellow: #f9e2af;
+  --blue: #89b4fa;
+
+  --text-size: 13px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* Windows Terminal's font; i3 uses JetBrainsMono Nerd Font */
+  font-family: '0xProto Nerd Font Mono', 'JetBrainsMono Nerd Font', 'Cascadia Mono', ui-monospace, monospace;
+  font-size: var(--text-size);
+  color: var(--text);
+  overflow: hidden;
+}
+
+#root {
+  background: var(--mantle);
+  border-bottom: 1px solid var(--surface0);
+}
+
+div,
+span,
+p {
+  cursor: default;
+  user-select: none;
+}
+
+i {
+  margin-right: 6px;
+  color: var(--mauve);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 100%;
+  padding: 0 8px;
+}
+
+.left,
+.center,
+.right {
+  display: flex;
+  align-items: center;
+}
+
+.center {
+  justify-self: center;
+  color: var(--subtext0);
+}
+
+.right {
+  justify-self: end;
+}
+
+/* Status blocks separated like i3's separator_symbol " | " ($overlay0) */
+.block {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.block + .block::before {
+  content: '|';
+  color: var(--overlay0);
+  margin: 0 8px;
+}
+
+/* i3status: icons take the block's colour; color_good / degraded / bad */
+.block i {
+  color: inherit;
+  margin-right: 5px;
+}
+
+.block.good { color: var(--green); }
+.block.degraded { color: var(--yellow); }
+.block.bad { color: var(--red); }
+.block.accent { color: var(--blue); }   /* layout UA, like i3status-bt.py */
+
+.block.clickable {
+  cursor: pointer;
+}
+
+.workspaces {
+  display: flex;
+  align-items: center;
+  margin-right: 6px;
+}
+
+/* i3: focused_workspace $mauve/$base, active (shown on another monitor)
+   $surface1/$text, inactive $mantle/$overlay1 */
+.workspace {
+  background: var(--mantle);
+  color: var(--overlay1);
+  margin-right: 2px;
+  padding: 4px 9px;
+  border: 1px solid var(--mantle);
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+
+  &.displayed {
+    background: var(--surface1);
+    border-color: var(--surface1);
+    color: var(--text);
+  }
+
+  &.focused {
+    background: var(--mauve);
+    border-color: var(--mauve);
+    color: var(--base);
+    font-weight: bold;
+  }
+
+  &:hover:not(.focused) {
+    border-color: var(--mauve);
+    color: var(--text);
+  }
+}
+
+/* i3: binding_mode $peach/$base, shown next to the workspaces */
+.binding-mode {
+  background: var(--peach);
+  color: var(--base);
+  border: 0;
+  border-radius: 3px;
+  padding: 4px 9px;
+  margin-right: 4px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+
+  &.paused {
+    background: var(--red);
+  }
+}

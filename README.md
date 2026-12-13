@@ -8,7 +8,7 @@ The Windows side of my desktop: the same keys and look as the
 |---|---|---|
 | i3 | [GlazeWM](https://github.com/glzr-io/glazewm) | `glazewm/config.yaml` |
 | rofi (`Alt+D`) | [Flow Launcher](https://www.flowlauncher.com) | `flowlauncher/Themes/Catppuccin Mocha.xaml` |
-| i3status | Zebar (GlazeWM's bar) | starter pack for now |
+| i3bar + i3status | [Zebar](https://github.com/glzr-io/zebar) (GlazeWM's bar) | `zebar/vim4all/` |
 | kitty + tmux | Windows Terminal → WSL (tmux, nvim, bash from the Linux repo) | — |
 
 ## Key rules (same on all three platforms)
@@ -93,7 +93,7 @@ Minimizing and restoring such a window makes it visible again.
 git clone https://github.com/vim4all/dotfiles-windows.git D:\dotfiles\windows
 cd D:\dotfiles\windows
 .\install.ps1 -Deps   # winget: GlazeWM, Flow Launcher; then the steps below
-.\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Flow theme, start at sign-in (once)
+.\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Zebar bar, Flow theme, start at sign-in (once)
 .\sync.ps1 -Clone     # the Linux and macOS repos next to this one (D:\dotfiles\linux, \macos)
 ```
 
@@ -127,3 +127,14 @@ Git for the Linux repo runs inside WSL (it has symlinks). The key check lists th
 
 Catppuccin Mocha everywhere; accent mauve `#cba6f7`, unfocused `#313244`;
 4 px gaps, square corners, no gaps around a single window.
+
+The bar (`zebar/vim4all/`, started from glzr-io's starter pack) uses the i3 bar's colours:
+focused workspace mauve, a workspace shown on another monitor `#45475a`, the rest dim;
+a binding mode (`resize`, `exit`) shows in peach next to them. On the right, the
+i3status blocks in i3's order and colours: wifi, ethernet (when wired), battery with time
+left, memory used/total, CPU (yellow above 40%, red above 80%), volume, keyboard layout of
+the focused window (UA in blue) and the clock, separated by ` | `. Not on Windows:
+Bluetooth and the WSL-side Claude and pomodoro blocks. Font: 0xProto Nerd Font Mono (Windows Terminal's), icons from the Nerd
+Font webfont. `install.ps1` links the folder into `~\.glzr\zebar` and points Zebar's
+`settings.json` at it, so edits in the repo show after restarting Zebar (a GlazeWM
+reload does not restart it; `taskkill /IM zebar.exe` and run `zebar`, or restart GlazeWM).
