@@ -72,3 +72,6 @@ if ($run) {
 if (-not (Test-Path 'HKCU:\Software\Microsoft\Clipboard')) { New-Item -Path 'HKCU:\Software\Microsoft\Clipboard' | Out-Null }
 Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Clipboard' -Name EnableClipboardHistory -Type DWord -Value 1
 Write-Host "Clipboard history turned on (Alt+Shift+V / Win+V)"
+
+# No animations, short key-repeat delay, auto-hidden taskbar (see tweaks.ps1)
+& (Join-Path $repo 'tweaks.ps1')

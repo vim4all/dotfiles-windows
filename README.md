@@ -93,7 +93,7 @@ Minimizing and restoring such a window makes it visible again.
 git clone https://github.com/vim4all/dotfiles-windows.git D:\dotfiles\windows
 cd D:\dotfiles\windows
 .\install.ps1 -Deps   # winget: GlazeWM, Flow Launcher; then the steps below
-.\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Zebar bar, Flow theme, start at sign-in (once)
+.\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Zebar bar, Flow theme, start at sign-in (once), tweaks.ps1
 .\sync.ps1 -Clone     # the Linux and macOS repos next to this one (D:\dotfiles\linux, \macos)
 ```
 
@@ -110,6 +110,14 @@ ln -s /mnt/d/dotfiles/linux ~/dotfiles && cd ~/dotfiles
 and ssh refuses such a config.
 
 Flow Launcher settings by hand: Theme = Catppuccin Mocha, hotkey empty (GlazeWM opens Flow on `Alt+D`).
+
+`tweaks.ps1` (run by `install.ps1`, or on its own) sets Windows up for tiling, at once and
+for later sign-ins: no window, menu and taskbar animations and no transparency (GlazeWM
+moves windows all the time, and each move otherwise waits for an animation), the
+shortest key-repeat delay (250 ms, fastest repeat), and an auto-hidden taskbar (Zebar
+already shows workspaces and status; the taskbar comes back at the bottom edge or with
+`Win`). Undo in Settings > Accessibility > Visual effects, Settings > Personalization >
+Taskbar > Taskbar behaviours, and Control Panel > Keyboard.
 
 ## Keeping the three repos in step
 
@@ -134,7 +142,12 @@ a binding mode (`resize`, `exit`) shows in peach next to them. On the right, the
 i3status blocks in i3's order and colours: wifi, ethernet (when wired), battery with time
 left, memory used/total, CPU (yellow above 40%, red above 80%), volume, keyboard layout of
 the focused window (UA in blue) and the clock, separated by ` | `. Not on Windows:
-Bluetooth and the WSL-side Claude and pomodoro blocks. Font: 0xProto Nerd Font Mono (Windows Terminal's), icons from the Nerd
-Font webfont. `install.ps1` links the folder into `~\.glzr\zebar` and points Zebar's
+Bluetooth and the WSL-side Claude and pomodoro blocks. Font: 0xProto Nerd Font Mono (Windows Terminal's), icons from the
+same font.
+
+The code is `src/bar.jsx`; `build.sh` (Node, in WSL or Git Bash) bundles it with React
+and Zebar's library into `bar.js`, which is committed. So the bar starts with no network
+(Zebar restarts it after every wake, often before Wi-Fi is back) and nothing compiles in
+the page. `install.ps1` links the folder into `~\.glzr\zebar` and points Zebar's
 `settings.json` at it, so edits in the repo show after restarting Zebar (a GlazeWM
 reload does not restart it; `taskkill /IM zebar.exe` and run `zebar`, or restart GlazeWM).

@@ -1,9 +1,8 @@
 /*
  * GlazeWM top bar, Catppuccin Mocha: the same colours as the i3 bar
  * (linux/i3/.config/i3/config, bar { colors { ... } }).
- * Icons: Nerd Font classes from the webfont below (cheat sheet: nerdfonts.com).
+ * Icons: Nerd Font glyphs from the font below (ICON in src/bar.jsx).
  */
-@import 'https://www.nerdfonts.com/assets/css/webfont.css';
 
 :root {
   --base: #1e1e2e;
@@ -97,6 +96,8 @@ i {
 .block i {
   color: inherit;
   margin-right: 5px;
+  font-style: normal;
+  font-size: 1.2em;   /* the Mono font draws glyphs one cell wide */
 }
 
 .block.good { color: var(--green); }
