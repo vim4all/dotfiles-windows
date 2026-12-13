@@ -145,6 +145,12 @@ window_rules:
       - window_process: { equals: 'POWERPNT' }
         window_class: { not_regex: 'PPTFrameClass' }
 
+  # Pop-ups from glazewm/scripts (quick capture, key list): float, centred.
+  - commands: ['set-floating --centered --shown-on-top']
+    match:
+      - window_process: { equals: 'powershell' }
+        window_title: { regex: '^(Quick capture|GlazeWM keys)$' }
+
   # i3 assign: apps open on their own workspace, wherever you are.
   # (i3 also shows 5: chat and 7: eda as tabs; GlazeWM has no tabbed layout.)
   # Two moves, via 10: with toggle_workspace_on_refocus, a plain
@@ -191,55 +197,72 @@ binding_modes:
 
 keybindings:
   # ── Applications ────────────────────────────────────────────
-  # i3: $mod+Return terminal → a Linux shell (WSL) in the home folder;
-  # Alt+Shift+Enter is the Windows one (PowerShell).
+  # Comments: "i3: <i3 key> <i3 action> → <what it does here>". The text after
+  # the arrow (to the first full stop) is what Alt+/ lists for the key.
+
+  # i3: $mod+Return terminal → Ubuntu terminal (WSL) in the home folder
   - commands: ['shell-exec wt -p Ubuntu wsl.exe -d Ubuntu --cd ~']
     bindings: ['alt+enter']
+  # → Windows PowerShell terminal
   - commands: ['shell-exec wt -p "Windows PowerShell"']
     bindings: ['alt+shift+enter']
-  # i3: $mod+p / $mod+Shift+p project picker → tmux dev workspace, run in
-  # WSL (dev-picker.sh --tty, the same as `dev` in bash). Windows Terminal
-  # drops quotes from the command, hence a path relative to ~ and no quoting.
+  # i3: $mod+p dev-picker claude → project picker, then tmux dev workspace
+  # with Claude. Runs dev-picker.sh --tty in WSL, the same as `dev` in bash;
+  # Windows Terminal drops quotes, hence a path relative to ~ and no quoting.
   - commands: ['shell-exec wt -p Ubuntu wsl.exe -d Ubuntu --cd ~ -e bash -l .config/tmux_workspaces/dev-picker.sh --tty claude']
     bindings: ['alt+p']
+  # i3: $mod+Shift+p dev-picker claude_full → project picker, then tmux dev workspace with Claude full
   - commands: ['shell-exec wt -p Ubuntu wsl.exe -d Ubuntu --cd ~ -e bash -l .config/tmux_workspaces/dev-picker.sh --tty claude_full']
     bindings: ['alt+shift+p']
-  # i3: $mod+c VimCommander (the Windows build of the same app)
+  # i3: $mod+c vimcommander → VimCommander (the Windows build of the same app)
   - commands: ['shell-exec D:\Pr\_Hobby\VimCommander\release\VimCommander\VimCommander.exe']
     bindings: ['alt+c']
-
-  # i3: $mod+o Obsidian overlay (scratchpad): floating, centred, 85%; again hides it
+  # i3: $mod+d rofi -show drun → Flow Launcher (program picker). Running Flow
+  # again shows its search box; Flow's own hotkey is cleared so the two don't
+  # compete for Alt+D.
+  - commands: ['shell-exec %LOCALAPPDATA%\FlowLauncher\Flow.Launcher.exe']
+    bindings: ['alt+d']
+  # i3: $mod+o obsidian-toggle.py → Obsidian overlay: floating, centred, 85%; again hides it
   - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\obsidian-toggle.ps1"']
     bindings: ['alt+o']
-  # i3: $mod+Shift+m media play-pause → the Windows media key (whatever
-  # player Windows' media controls point at: browser, Spotify, PotPlayer…)
+  # i3: $mod+n quick-capture.sh → quick capture: one line into Obsidian 99_Input/Inbox.md
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\quick-capture.ps1"']
+    bindings: ['alt+n']
+  # i3: $mod+Shift+m media play-pause → media play/pause (the Windows media
+  # key: goes to whatever player Windows' media controls point at)
   - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\media-play-pause.ps1"']
     bindings: ['alt+shift+m']
+  # i3: $mod+Shift+q kill → close window
+  - commands: ['close']
+    bindings: ['alt+shift+q']
 
   # ── System (i3's scripts → Windows' own tools) ──────────────
-  # i3: $mod+Shift+x lock.sh
+  # i3: $mod+grave toggle-kbd.py → next keyboard layout. The key left of 1 is
+  # oem_8 on UK layouts and oem_3 on US / Ukrainian / Polish ones.
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\layout-next.ps1"']
+    bindings: ['alt+oem_3', 'alt+oem_8']
+  # i3: $mod+Shift+v greenclip → Windows clipboard history (Win+V)
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\clipboard-history.ps1"']
+    bindings: ['alt+shift+v']
+  # i3: $mod+slash keys → this list of keys (type to filter)
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\keys.ps1"']
+    bindings: ['alt+/']
+  # i3: $mod+Shift+x lock.sh → lock the PC
   - commands: ['shell-exec rundll32.exe user32.dll,LockWorkStation']
     bindings: ['alt+shift+x']
-  # i3: $mod+Shift+s shot (area screenshot) → Snipping Tool's area snip
+  # i3: $mod+Shift+s shot → area screenshot (Snipping Tool)
   - commands: ['shell-exec explorer.exe ms-screenclip:']
     bindings: ['alt+shift+s']
-  # i3: $mod+F7 monitors.sh → Windows' display mode menu (Win+P)
+  # i3: $mod+F7 monitors.sh → display mode menu (Win+P)
   - commands: ['shell-exec explorer.exe ms-settings-displays-topology:projection']
     bindings: ['alt+f7']
   # i3: $mod+F8 rofi-bluetooth → Bluetooth settings
   - commands: ['shell-exec explorer.exe ms-settings:bluetooth']
     bindings: ['alt+f8']
-  # i3: $mod+BackSpace / $mod+Shift+BackSpace dunst close / history →
-  # notification centre (Win+N); Windows can't dismiss just the newest toast.
+  # i3: $mod+BackSpace dunst close / history → notification centre (Win+N).
+  # Windows can't dismiss just the newest toast.
   - commands: ['shell-exec explorer.exe ms-actioncenter:']
     bindings: ['alt+backspace', 'alt+shift+backspace']
-  # i3: $mod+d rofi -show drun. Running Flow again shows its search box;
-  # Flow's own hotkey is cleared so the two don't compete for Alt+D.
-  - commands: ['shell-exec %LOCALAPPDATA%\FlowLauncher\Flow.Launcher.exe']
-    bindings: ['alt+d']
-  # i3: $mod+Shift+q kill
-  - commands: ['close']
-    bindings: ['alt+shift+q']
 
   # ── Focus ───────────────────────────────────────────────────
   - commands: ['focus --direction left']

@@ -41,3 +41,9 @@ if ($run) {
     $s.Save()
     Write-Host "GlazeWM added to sign-in startup"
 }
+
+# Clipboard history (Win+V) for Alt+Shift+V, i3's greenclip picker. Takes
+# effect at the next sign-in, or press "Turn on" in the Win+V panel now.
+if (-not (Test-Path 'HKCU:\Software\Microsoft\Clipboard')) { New-Item -Path 'HKCU:\Software\Microsoft\Clipboard' | Out-Null }
+Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Clipboard' -Name EnableClipboardHistory -Type DWord -Value 1
+Write-Host "Clipboard history turned on (Alt+Shift+V / Win+V)"

@@ -40,7 +40,11 @@ The Windows side of my desktop: the same keys and look as the
 | `Alt + P` / `Alt + Shift + P` | project picker → tmux dev workspace with Claude / Claude full (the Linux `dev-picker.sh`, run in WSL) |
 | `Alt + C` | VimCommander |
 | `Alt + O` | Obsidian overlay: floating, centred, 85% of the screen; again hides it (i3's scratchpad Obsidian) |
+| `Alt + N` | quick capture: one line into the Obsidian inbox `99_Input/Inbox.md`, timestamped (vault: `$env:OBSIDIAN_VAULT`, else `D:\Pr\Valutes\MyKnowledgeBase`) |
 | `Alt + Shift + M` | media play/pause (the keyboard's media key: goes to whatever player Windows' media controls show) |
+| `` Alt + ` `` | next keyboard layout (Windows' own list and order) |
+| `Alt + Shift + V` | clipboard history (`Win+V`; `install.ps1` turns it on) |
+| `Alt + /` | searchable list of all these keys, read from the config's comments |
 | `Alt + Shift + X` | lock the PC |
 | `Alt + Shift + S` | area screenshot (Snipping Tool) |
 | `Alt + F7` | display mode menu (same as `Win+P`) |
@@ -58,7 +62,13 @@ The scratchpad is approximated by minimize/restore: a minimized window stays on 
 Like i3's `assign`, apps open on their own workspace (window rules): Telegram, Discord,
 Thunderbird → 5; PotPlayer, mpv, VLC, Spotify → 6; KiCad, STM32Cube, Code Composer
 Studio, Arduino IDE, Saleae Logic → 7. Each rule moves via workspace 10 first, to dodge a
-GlazeWM bug with `toggle_workspace_on_refocus` (glazewm#1397).
+GlazeWM bug with `toggle_workspace_on_refocus` (glazewm#1397). After a config reload
+(`Alt+Shift+C`) the rules run again for open windows, so an empty `10: sys` shows on the
+bar until you next switch workspace.
+
+Key names: GlazeWM ignores names it doesn't know, without an error. The minus key is
+`oem_minus` (not `minus`), slash is the literal `/` (not `oem_2`), and the key left of
+`1` is `oem_8` on a UK layout.
 
 `glazewm/scripts/` (found through `GLAZEWM_CONFIG_PATH`, set by `install.ps1`):
 
@@ -68,6 +78,10 @@ GlazeWM bug with `toggle_workspace_on_refocus` (glazewm#1397).
 | `restore-minimized.ps1` | `Alt + -` | brings back a minimized window: current workspace first, else any (and goes there) |
 | `obsidian-toggle.ps1` | `Alt + O` | starts Obsidian if needed; shows it on the current workspace floating and centred, or hides it (minimize) if it is already shown there |
 | `media-play-pause.ps1` | `Alt + Shift + M` | presses the Play/Pause media key |
+| `quick-capture.ps1` | `Alt + N` | small input box; Enter appends `- YYYY-MM-DD HH:MM text` to the inbox, Esc cancels |
+| `layout-next.ps1` | `` Alt + ` `` | asks the focused window for the next input language |
+| `clipboard-history.ps1` | `Alt + Shift + V` | releases the held Alt+Shift, then presses `Win+V` |
+| `keys.ps1` | `Alt + /` | lists every key from `config.yaml`: the text after `→` in the comment above it, else its command |
 
 Exiting GlazeWM (`Alt+Shift+E`, `E`) can leave windows of other workspaces hidden: they
 still show in the taskbar but stay invisible, and a new GlazeWM ignores them.
