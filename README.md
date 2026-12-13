@@ -34,14 +34,44 @@ The Windows side of my desktop: the same keys and look as the
 | `Alt + R` | resize mode (`HJKL`/arrows, `Enter`/`Esc`) |
 | `Alt + 1 – 0` | workspace 1–10 (again = back to the previous one) |
 | `Alt + Shift + 1 – 0` | move window to workspace 1–10 |
+| `Alt + Shift + -` / `Alt + -` | minimize / bring back a minimized window (i3's scratchpad keys; also for windows minimized by their title-bar button or `Win+Down`, so the taskbar is never the only way back) |
 | `Alt + Esc` | previous workspace |
-| `Alt + Enter` | Windows Terminal |
+| `Alt + Enter` / `Alt + Shift + Enter` | terminal: Ubuntu (WSL, in `~`) / Windows PowerShell |
+| `Alt + P` / `Alt + Shift + P` | project picker → tmux dev workspace with Claude / Claude full (the Linux `dev-picker.sh`, run in WSL) |
+| `Alt + C` | VimCommander |
+| `Alt + O` | Obsidian overlay: floating, centred, 85% of the screen; again hides it (i3's scratchpad Obsidian) |
+| `Alt + Shift + M` | media play/pause (the keyboard's media key: goes to whatever player Windows' media controls show) |
+| `Alt + Shift + X` | lock the PC |
+| `Alt + Shift + S` | area screenshot (Snipping Tool) |
+| `Alt + F7` | display mode menu (same as `Win+P`) |
+| `Alt + F8` | Bluetooth settings |
+| `Alt + Backspace` / `Alt + Shift + Backspace` | notification centre (Windows can't dismiss just the newest toast) |
 | `Alt + D` | Flow Launcher (program picker) |
 | `Alt + Shift + Q` | close window |
-| `Alt + Shift + C` / `R` / `E` | reload config / redraw / exit GlazeWM |
+| `Alt + Shift + C` / `R` | reload config / redraw |
+| `Alt + Shift + E`, then `E` | exit GlazeWM (asks first like i3; `Esc` cancels, the bar shows `exit` meanwhile) |
 | `Alt + Shift + Esc` | pause all GlazeWM keys until pressed again (Windows-only escape hatch) |
 
-Not available in GlazeWM: tabbed/stacking layouts (`Alt+W`/`Alt+S`), focus parent, scratchpad.
+Not available in GlazeWM: tabbed/stacking layouts (`Alt+W`/`Alt+S`), focus parent.
+The scratchpad is approximated by minimize/restore: a minimized window stays on its workspace.
+
+Like i3's `assign`, apps open on their own workspace (window rules): Telegram, Discord,
+Thunderbird → 5; PotPlayer, mpv, VLC, Spotify → 6; KiCad, STM32Cube, Code Composer
+Studio, Arduino IDE, Saleae Logic → 7. Each rule moves via workspace 10 first, to dodge a
+GlazeWM bug with `toggle_workspace_on_refocus` (glazewm#1397).
+
+`glazewm/scripts/` (found through `GLAZEWM_CONFIG_PATH`, set by `install.ps1`):
+
+| Script | Started by | Does |
+|---|---|---|
+| `zebar-follow-monitors.ps1` | GlazeWM at start (hidden) | Zebar places its bar only once, so after waking from standby or a display change it could sit mid-screen. This restarts Zebar on GlazeWM's monitor events; log in `~\.glzr\zebar\restarts.log` |
+| `restore-minimized.ps1` | `Alt + -` | brings back a minimized window: current workspace first, else any (and goes there) |
+| `obsidian-toggle.ps1` | `Alt + O` | starts Obsidian if needed; shows it on the current workspace floating and centred, or hides it (minimize) if it is already shown there |
+| `media-play-pause.ps1` | `Alt + Shift + M` | presses the Play/Pause media key |
+
+Exiting GlazeWM (`Alt+Shift+E`, `E`) can leave windows of other workspaces hidden: they
+still show in the taskbar but stay invisible, and a new GlazeWM ignores them.
+Minimizing and restoring such a window makes it visible again.
 
 ## Install
 
@@ -49,16 +79,21 @@ Not available in GlazeWM: tabbed/stacking layouts (`Alt+W`/`Alt+S`), focus paren
 git clone https://github.com/vim4all/dotfiles-windows.git D:\dotfiles\windows
 cd D:\dotfiles\windows
 .\install.ps1 -Deps   # winget: GlazeWM, Flow Launcher; then the steps below
-.\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Flow theme, start at sign-in
+.\install.ps1         # GLAZEWM_CONFIG_PATH -> this repo, Flow theme, start at sign-in (once)
 .\sync.ps1 -Clone     # the Linux and macOS repos next to this one (D:\dotfiles\linux, \macos)
 ```
 
-Then in WSL, link the Linux repo (it is now at `/mnt/d/dotfiles/linux`) and run its installer
-for tmux, nvim and bash:
+Then in WSL, link the Linux repo (it is now at `/mnt/d/dotfiles/linux`) and install only its
+terminal packages (the desktop ones, i3 and friends, are what GlazeWM replaces here).
+`Alt+P` needs `tmux_workspaces`:
 
 ```bash
-ln -s /mnt/d/dotfiles/linux ~/dotfiles && cd ~/dotfiles && ./install.sh --deps
+ln -s /mnt/d/dotfiles/linux ~/dotfiles && cd ~/dotfiles
+./install.sh bash git tmux tmux_workspaces nvim bat btop lazygit vifm direnv keys claude
 ```
+
+`ssh` is better copied than linked in WSL: on `/mnt/d` every file looks world-writable,
+and ssh refuses such a config.
 
 Flow Launcher settings by hand: Theme = Catppuccin Mocha, hotkey empty (GlazeWM opens Flow on `Alt+D`).
 

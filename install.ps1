@@ -26,10 +26,15 @@ Copy-Item (Join-Path $repo 'flowlauncher\Themes\*.xaml') $themes -Force
 Write-Host "Flow theme copied to $themes"
 Write-Host "In Flow settings: Theme = Catppuccin Mocha, hotkey empty (GlazeWM opens Flow on Alt+D)"
 
-# Start GlazeWM at sign-in (it starts Zebar and Flow Launcher itself)
+# Start GlazeWM at sign-in (it starts Zebar and Flow Launcher itself), unless
+# its installer already does (HKCU Run entry): a second copy only fails with
+# "Another instance of the application is already running".
 $startup = [Environment]::GetFolderPath('Startup')
 $lnk = Join-Path $startup 'GlazeWM.lnk'
-if (-not (Test-Path $lnk)) {
+$run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name GlazeWM -ErrorAction SilentlyContinue
+if ($run) {
+    if (Test-Path $lnk) { Remove-Item $lnk; Write-Host "Removed $lnk (GlazeWM's installer already starts it)" }
+} elseif (-not (Test-Path $lnk)) {
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
     $s.TargetPath = 'C:\Program Files\glzr.io\GlazeWM\glazewm.exe'
     $s.WorkingDirectory = 'C:\Program Files\glzr.io\GlazeWM'
