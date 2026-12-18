@@ -30,12 +30,13 @@ The Windows side of my desktop: the same keys and look as the
 | `Alt + B` / `V` | next window opens right / below |
 | `Alt + E` | toggle split direction |
 | `Alt + F` | fullscreen |
+| `Alt + Shift + F` | focus mode: fullscreen + Do Not Disturb (priority only) + a Pomodoro in WSL; off on the same key, or by itself when the work phase ends (or after 3 h) |
 | `Alt + Shift + Space` / `Alt + Space` | toggle floating / focus tiling ↔ floating |
 | `Alt + R` | resize mode (`HJKL`/arrows, `Enter`/`Esc`) |
 | `Alt + 1 – 0` | workspace 1–10 (again = back to the previous one) |
 | `Alt + Shift + 1 – 0` | move window to workspace 1–10 |
 | `Alt + Shift + -` / `Alt + -` | minimize / bring back a minimized window (i3's scratchpad keys; also for windows minimized by their title-bar button or `Win+Down`, so the taskbar is never the only way back) |
-| `Alt + Esc` | previous workspace |
+| `Alt + Esc` | back to the previous **window**, on any workspace or monitor (again: return); the previous workspace until it has a history |
 | `Alt + Enter` / `Alt + Shift + Enter` | terminal: Ubuntu (WSL, in `~`) / Windows PowerShell |
 | `Alt + P` / `Alt + Shift + P` | project picker → tmux dev workspace with Claude / Claude full (the Linux `dev-picker.sh`, run in WSL) |
 | `Alt + C` | VimCommander |
@@ -54,7 +55,7 @@ The Windows side of my desktop: the same keys and look as the
 | `Alt + Shift + Q` | close window |
 | `Alt + Shift + C` / `R` | reload config / redraw |
 | `Alt + Shift + E`, then `E` | exit GlazeWM (asks first like i3; `Esc` cancels, the bar shows `exit` meanwhile) |
-| `Alt + Shift + Esc` | pause all GlazeWM keys until pressed again (Windows-only escape hatch) |
+| `Alt + Shift + Esc` | pause all GlazeWM keys until pressed again (for VNC, VMs, remote desktops; i3 and AeroSpace have the same key) |
 
 Not available in GlazeWM: tabbed/stacking layouts (`Alt+W`/`Alt+S`), focus parent.
 The scratchpad is approximated by minimize/restore: a minimized window stays on its workspace.
@@ -74,6 +75,10 @@ Key names: GlazeWM ignores names it doesn't know, without an error. The minus ke
 
 | Script | Started by | Does |
 |---|---|---|
+| `desk.ps1` | GlazeWM at start (hidden) | the i3 bar's extra blocks, every 2 s into `%LOCALAPPDATA%\vim4all\status.json` for Zebar: focus mode, Obsidian inbox count, break nudge (30+ min of input with no 5-min pause and no Pomodoro; a toast at 50, then every 20), the Pomodoro running in WSL. Ends focus mode at the break |
+| `focus-last.ps1` | `Alt + Esc`; `-Daemon` at start | jumps to the previously focused window (skips minimized and closed ones); the daemon records GlazeWM's focus events |
+| `focus-mode.ps1` | `Alt + Shift + F` | focus mode on / off (`on`, `off`, `status`) |
+| `desk-lib.ps1` | the three above | shared: toasts, Do Not Disturb, the WSL Pomodoro, focus mode |
 | `zebar-follow-monitors.ps1` | GlazeWM at start (hidden) | Zebar places its bar only once, so after waking from standby or a display change it could sit mid-screen. This restarts Zebar on GlazeWM's monitor events; log in `~\.glzr\zebar\restarts.log` |
 | `restore-minimized.ps1` | `Alt + -` | brings back a minimized window: current workspace first, else any (and goes there) |
 | `obsidian-toggle.ps1` | `Alt + O` | starts Obsidian if needed; shows it on the current workspace floating and centred, or hides it (minimize) if it is already shown there |
@@ -82,6 +87,16 @@ Key names: GlazeWM ignores names it doesn't know, without an error. The minus ke
 | `layout-next.ps1` | `` Alt + ` `` | asks the focused window for the next input language |
 | `clipboard-history.ps1` | `Alt + Shift + V` | releases the held Alt+Shift, then presses `Win+V` |
 | `keys.ps1` | `Alt + /` | lists every key from `config.yaml`: the text after `→` in the comment above it, else its command |
+
+Bar blocks as on i3 (left of wifi / right of the layout; click them): `󰂛 focus 12m` (click: end
+it) · `󰚇 3` lines in the Obsidian inbox (click: capture, right click: open it) · `󰥔 52m` minutes
+without a break (click: start a Pomodoro, right click: I just had one) · `󰔟 10:00 ▰▰▰▰▱▱` the
+Pomodoro, green → yellow → red as it runs out (click: start / pause, right click: skip).
+The Pomodoro is `pom.py` in WSL (`Ctrl+a w` in tmux); Windows reads its state through
+`\\wsl.localhost\Ubuntu`. For `Ctrl+a i` (capture from tmux) to fill the same inbox, set
+`export OBSIDIAN_VAULT=/mnt/d/Pr/Valutes/MyKnowledgeBase` in WSL's `~/.bashrc.local`.
+Do Not Disturb has no public API: focus mode sets the state Windows' own toggle sets (WNF),
+the way Focus Assist scripts do; if a Windows update breaks that, the rest still works.
 
 Exiting GlazeWM (`Alt+Shift+E`, `E`) can leave windows of other workspaces hidden: they
 still show in the taskbar but stay invisible, and a new GlazeWM ignores them.
@@ -134,7 +149,7 @@ Git for the Linux repo runs inside WSL (it has symlinks). The key check lists th
 ## Look
 
 Catppuccin Mocha everywhere; accent mauve `#cba6f7`, unfocused `#313244`;
-4 px gaps, square corners, no gaps around a single window.
+4 px gaps (a lone window keeps them too, as on i3 and macOS), square corners.
 
 The bar (`zebar/vim4all/`, started from glzr-io's starter pack) uses the i3 bar's colours:
 focused workspace mauve, a workspace shown on another monitor `#45475a`, the rest dim;
