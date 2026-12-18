@@ -25,6 +25,10 @@ general:
     - 'shell-exec zebar'
     - 'shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\zebar-follow-monitors.ps1"'
     - 'shell-exec %LOCALAPPDATA%\FlowLauncher\Flow.Launcher.exe'
+    # i3status-bt.py's extra bar blocks (inbox, Pomodoro, focus mode, break
+    # nudge) for Zebar, and the focus history behind Alt+Esc. Both end with GlazeWM.
+    - 'shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\desk.ps1"'
+    - 'shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\focus-last.ps1" -Daemon'
   shutdown_commands: ['shell-exec taskkill /IM zebar.exe /F']
   config_reload_commands: []
 
@@ -41,7 +45,8 @@ general:
   hide_method: 'cloak'
   show_all_in_taskbar: false
 
-# i3: gaps inner 4 / outer 4, smart_gaps on
+# i3: gaps inner 4 / outer 4, smart_gaps off: a lone window keeps its gaps
+# too, as on i3 and AeroSpace.
 gaps:
   scale_with_dpi: true
   inner_gap: '4px'
@@ -51,12 +56,6 @@ gaps:
     right: '4px'
     bottom: '4px'
     left: '4px'
-  # smart_gaps: a lone window gets no side/bottom gaps.
-  single_window_outer_gap:
-    top: '40px'
-    right: '0px'
-    bottom: '0px'
-    left: '0px'
 
 # i3: client.focused $mauve / client.unfocused $surface0, pixel borders.
 window_effects:
@@ -298,6 +297,10 @@ keybindings:
     bindings: ['alt+e']
   - commands: ['toggle-fullscreen']
     bindings: ['alt+f']
+  # i3: $mod+Shift+f focus-mode.py → focus mode: fullscreen, Do Not Disturb and a
+  # Pomodoro at once. Off on the same key, or by itself when the work phase ends.
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\focus-mode.ps1"']
+    bindings: ['alt+shift+f']
   # i3: $mod+Shift+space floating toggle
   - commands: ['toggle-floating --centered']
     bindings: ['alt+shift+space']
@@ -318,8 +321,9 @@ keybindings:
     bindings: ['alt+oem_minus']
 
   # ── Workspaces ──────────────────────────────────────────────
-  # i3: $mod+Escape workspace back_and_forth
-  - commands: ['focus --recent-workspace']
+  # i3: $mod+Escape focus-last.py → back to the previous window, on any workspace
+  # (again: return). The previous workspace while there is no history yet.
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\focus-last.ps1"']
     bindings: ['alt+escape']
 
   - commands: ['focus --workspace 1']
@@ -375,7 +379,7 @@ keybindings:
   # i3: $mod+Shift+e exit, after asking: E confirms, Esc cancels (mode 'exit')
   - commands: ['wm-enable-binding-mode --name exit']
     bindings: ['alt+shift+e']
-  # Windows-only escape hatch: pause all WM keybindings until pressed again.
+  # i3: $mod+Shift+Escape passthrough → pause all GlazeWM keys until pressed again.
   # Not Alt+Shift+P: that is the full project picker on i3.
   - commands: ['wm-toggle-pause']
     bindings: ['alt+shift+escape']

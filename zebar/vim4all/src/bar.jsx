@@ -5,8 +5,10 @@ import { createRoot } from 'react-dom/client';
 import * as zebar from 'zebar';
 
 // The same blocks, order and colours as the i3 bar on Linux
-// (i3status config + i3status-bt.py): wifi · ethernet · battery ·
-// memory · cpu · volume · keyboard layout · clock.
+// (i3status config + i3status-bt.py): focus mode · inbox · wifi · ethernet ·
+// battery · memory · cpu · volume · keyboard layout · break nudge · Pomodoro ·
+// clock. Focus mode, inbox, nudge and Pomodoro come from
+// %LOCALAPPDATA%\vim4all\status.json, written by glazewm/scripts/desk.ps1.
 const providers = zebar.createProviderGroup({
   glazewm: { type: 'glazewm' },
   network: { type: 'network', refreshInterval: 5000 },
@@ -33,7 +35,68 @@ const ICON = {
   'nf-md-volume_off': '\u{f0581}',
   'nf-md-keyboard': '\u{f030c}',
   'nf-md-clock_outline': '\u{f0150}',
+  'nf-md-inbox': '\u{f0687}',
+  'nf-md-bell_sleep': '\u{f009b}',
+  'nf-md-timer_sand': '\u{f051f}',
+  'nf-md-coffee': '\u{f0176}',
+  'nf-md-pause': '\u{f03e4}',
+  'nf-md-play': '\u{f040a}',
+  'nf-md-clock_alert_outline': '\u{f0954}',
 };
+
+// desk.ps1's status.json, re-read every 2 s by one PowerShell per bar (one
+// line of JSON each time). Clicks run the scripts next to the GlazeWM config.
+const FEED = `$f = Join-Path $env:LOCALAPPDATA 'vim4all\\status.json'
+while ($true) {
+  $j = if (Test-Path $f) { (Get-Content $f -Raw) -replace '\\r?\\n', '' } else { '{}' }
+  [Console]::Out.WriteLine($j); [Console]::Out.Flush(); Start-Sleep -Seconds 2
+}`;
+
+function ps(command) {
+  zebar
+    .shellExec('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', command])
+    .catch(() => {});
+}
+const script = (name, args = '') =>
+  ps(`& (Join-Path (Split-Path $env:GLAZEWM_CONFIG_PATH) 'scripts\\${name}') ${args}`);
+const pom = cmd => ps(`wsl.exe -d Ubuntu -e bash -lc 'python3 ~/.config/tmux_workspaces/pom.py ${cmd}'`);
+
+function useDeskStatus() {
+  const [status, setStatus] = useState({});
+  useEffect(() => {
+    let proc;
+    zebar
+      .shellSpawn('powershell', ['-NoProfile', '-Command', FEED])
+      .then(p => {
+        proc = p;
+        p.onStdout(line => {
+          try { setStatus(JSON.parse(line)); } catch { /* half-written file: next tick */ }
+        });
+      })
+      .catch(() => {});
+    return () => proc?.kill();
+  }, []);
+  return status;
+}
+
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+// Time made visible, as in i3status-bt.py: a bar of the time gone, and a
+// colour that turns as the phase runs out (work: green, yellow, red; a break
+// turns peach near its end)
+function pomView(p) {
+  if (p.phase === 'wait') {
+    return { icon: 'nf-md-play', text: p.next === 'work' ? 'work?' : 'break?', color: 'var(--yellow)' };
+  }
+  const left = p.total > 0 ? p.rem / p.total : 1;
+  const gone = Math.min(6, Math.max(0, Math.round((1 - left) * 6)));
+  const text = `${mmss(p.rem)} ${'\u25B0'.repeat(gone)}${'\u25B1'.repeat(6 - gone)}`;
+  if (p.paused) return { icon: 'nf-md-pause', text, color: 'var(--overlay0)' };
+  if (p.phase === 'work') {
+    return { icon: 'nf-md-timer_sand', text, color: left > 0.5 ? 'var(--green)' : left > 0.2 ? 'var(--yellow)' : 'var(--red)' };
+  }
+  return { icon: 'nf-md-coffee', text, color: left <= 0.2 ? 'var(--peach)' : p.phase === 'long' ? 'var(--blue)' : 'var(--green)' };
+}
 
 // i3status colours: color_good / color_degraded / color_bad
 const GOOD = 'good', DEGRADED = 'degraded', BAD = 'bad';
@@ -43,12 +106,14 @@ const GOOD = 'good', DEGRADED = 'degraded', BAD = 'bad';
 
 createRoot(document.getElementById('root')).render(<App />);
 
-function Block({ icon, state, children, onClick, title }) {
+function Block({ icon, state, children, onClick, onContextMenu, title, color }) {
   return (
     <div
       className={`block ${state ?? ''} ${onClick ? 'clickable' : ''}`}
       onClick={onClick}
+      onContextMenu={onContextMenu}
       title={title}
+      style={color ? { color } : undefined}
     >
       <i>{ICON[icon]}</i>
       {children}
@@ -66,6 +131,7 @@ function duration(ms) {
 
 function App() {
   const [output, setOutput] = useState(providers.outputMap);
+  const desk = useDeskStatus();
 
   useEffect(() => {
     providers.onOutput(() => setOutput(providers.outputMap));
@@ -123,6 +189,23 @@ function App() {
       <div className="center"></div>
 
       <div className="right">
+        {desk.focus && (
+          <Block icon="nf-md-bell_sleep" color="var(--mauve)" title="Focus mode: click to end it"
+            onClick={() => script('focus-mode.ps1', 'off')}>
+            focus {desk.focus.mins}m
+          </Block>
+        )}
+
+        {desk.inbox > 0 && (
+          <Block icon="nf-md-inbox"
+            color={desk.inbox <= 5 ? 'var(--subtext0)' : desk.inbox <= 15 ? 'var(--yellow)' : 'var(--peach)'}
+            title="Obsidian inbox: click to capture, right click to open it"
+            onClick={() => script('quick-capture.ps1')}
+            onContextMenu={e => { e.preventDefault(); ps("Start-Process 'obsidian://open?file=99_Input%2FInbox'"); }}>
+            {desk.inbox}
+          </Block>
+        )}
+
         {network && (
           <Block
             icon={wifi ? 'nf-fa-wifi' : 'nf-md-wifi_off'}
@@ -191,6 +274,27 @@ function App() {
             {layout}
           </Block>
         )}
+
+        {desk.nudge && (
+          <Block icon="nf-md-clock_alert_outline"
+            color={['var(--subtext0)', 'var(--peach)', 'var(--red)'][desk.nudge.level]}
+            title="Minutes without a break: click to start a Pomodoro, right click if you just had one"
+            onClick={() => pom('start')}
+            onContextMenu={e => { e.preventDefault(); ps("New-Item -Force (Join-Path $env:LOCALAPPDATA 'vim4all\\nudge-reset') | Out-Null"); }}>
+            {desk.nudge.mins}m
+          </Block>
+        )}
+
+        {desk.pom && (() => {
+          const v = pomView(desk.pom);
+          return (
+            <Block icon={v.icon} color={v.color} title="Pomodoro: click start / pause, right click skip"
+              onClick={() => pom('toggle')}
+              onContextMenu={e => { e.preventDefault(); pom('skip'); }}>
+              {v.text}
+            </Block>
+          );
+        })()}
 
         {date && <Block icon="nf-md-clock_outline">{date.formatted}</Block>}
       </div>
