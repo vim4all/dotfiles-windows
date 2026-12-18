@@ -28,7 +28,8 @@ Write-Host "In Flow settings: Theme = Catppuccin Mocha, hotkey empty (GlazeWM op
 
 # Zebar: the bar from zebar\vim4all. Zebar finds packs in ~\.glzr\zebar, so the
 # repo folder is linked there (a junction: no admin needed), and settings.json
-# starts its "bar" widget. The old settings.json is kept as settings.json.bak.
+# starts its "bar" widget: added to the startupConfigs already there, so other
+# widgets keep starting. The old settings.json is kept as settings.json.bak.
 $zebar = Join-Path $env:USERPROFILE '.glzr\zebar'
 New-Item -ItemType Directory -Force $zebar | Out-Null
 $pack = Join-Path $zebar 'vim4all'
@@ -37,17 +38,19 @@ if (-not (Test-Path $pack)) {
     Write-Host "Zebar pack linked: $pack"
 }
 $zs = Join-Path $zebar 'settings.json'
-$want = @'
-{
-  "$schema": "https://github.com/glzr-io/zebar/raw/v3.3.1/resources/settings-schema.json",
-  "startupConfigs": [
-    { "pack": "vim4all", "widget": "bar", "preset": "default" }
-  ]
+$bar = [pscustomobject]@{ pack = 'vim4all'; widget = 'bar'; preset = 'default' }
+$cfg = $null
+if (Test-Path $zs) {
+    try { $cfg = Get-Content $zs -Raw | ConvertFrom-Json } catch { Write-Host "Zebar settings.json is not valid JSON: starting a new one" }
 }
-'@
-if (-not (Test-Path $zs) -or (Get-Content $zs -Raw) -notmatch '"pack":\s*"vim4all"') {
+if (-not $cfg) {
+    $cfg = [pscustomobject]@{ '$schema' = 'https://github.com/glzr-io/zebar/raw/v3.3.1/resources/settings-schema.json' }
+}
+$startups = @($cfg.startupConfigs | Where-Object { $_ })
+if (-not ($startups | Where-Object { $_.pack -eq 'vim4all' -and $_.widget -eq 'bar' })) {
     if (Test-Path $zs) { Copy-Item $zs "$zs.bak" -Force }
-    [IO.File]::WriteAllText($zs, $want, (New-Object Text.UTF8Encoding $false))
+    $cfg | Add-Member -NotePropertyName startupConfigs -NotePropertyValue (@($startups) + $bar) -Force
+    [IO.File]::WriteAllText($zs, ($cfg | ConvertTo-Json -Depth 10), (New-Object Text.UTF8Encoding $false))
     Write-Host "Zebar set to start the vim4all bar (restart Zebar or GlazeWM to see it)"
 }
 
@@ -60,11 +63,21 @@ $run = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -N
 if ($run) {
     if (Test-Path $lnk) { Remove-Item $lnk; Write-Host "Removed $lnk (GlazeWM's installer already starts it)" }
 } elseif (-not (Test-Path $lnk)) {
-    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-    $s.TargetPath = 'C:\Program Files\glzr.io\GlazeWM\glazewm.exe'
-    $s.WorkingDirectory = 'C:\Program Files\glzr.io\GlazeWM'
-    $s.Save()
-    Write-Host "GlazeWM added to sign-in startup"
+    # wherever it was installed (winget/MSI, scoop, per-user), not only Program Files
+    $exe = (Get-Command glazewm -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    if (-not $exe) {
+        $exe = @("$env:ProgramFiles\glzr.io\GlazeWM\glazewm.exe", "$env:LOCALAPPDATA\Programs\glzr.io\GlazeWM\glazewm.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+    }
+    if ($exe) {
+        $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+        $s.TargetPath = $exe
+        $s.WorkingDirectory = Split-Path $exe
+        $s.Save()
+        Write-Host "GlazeWM added to sign-in startup ($exe)"
+    } else {
+        Write-Host "GlazeWM not found: install it, then run this script again to start it at sign-in"
+    }
 }
 
 # Clipboard history (Win+V) for Alt+Shift+V, i3's greenclip picker. Takes
