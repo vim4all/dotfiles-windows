@@ -29,7 +29,9 @@ general:
     # nudge) for Zebar, and the focus history behind Alt+Esc. Both end with GlazeWM.
     - 'shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\desk.ps1"'
     - 'shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\focus-last.ps1" -Daemon'
-  shutdown_commands: ['shell-exec taskkill /IM zebar.exe /F']
+  # /T: with the helpers it started. One left behind keeps Zebar's port (6124)
+  # open, and the next Zebar shows an empty bar.
+  shutdown_commands: ['shell-exec taskkill /IM zebar.exe /T /F']
   config_reload_commands: []
 
   # i3: focus_follows_mouse no

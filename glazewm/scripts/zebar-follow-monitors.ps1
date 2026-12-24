@@ -8,9 +8,18 @@
 # GlazeWM also reports changes that don't move the bar (a remote-desktop or VNC
 # window, the keyboard cover), and restarting for those made the bar blink.
 #
+# Zebar is always stopped together with the helpers it started: the bar's status
+# feed (FEED in bar.jsx) inherits Zebar's port, 6124, and if it outlives Zebar the
+# next one can't serve its page, so the bar is there but empty. A feed left over
+# from a crashed Zebar is cleared when this starts and before each restart.
+#
+# -Restart: only restart Zebar that way, then exit (after editing the bar).
+#
 # Started hidden by GlazeWM (startup_commands); it ends on its own when GlazeWM
 # exits, because the event stream closes. Restarts are logged to
 # ~\.glzr\zebar\restarts.log.
+
+param([switch]$Restart)
 
 $cli    = 'C:\Program Files\glzr.io\GlazeWM\cli\glazewm.exe'
 $log    = Join-Path $env:USERPROFILE '.glzr\zebar\restarts.log'
@@ -62,15 +71,36 @@ function Test-BarsInPlace {
     return $true
 }
 
+# Status feeds whose Zebar is gone
+function Get-LeftoverFeeds {
+    $zebars = @(Get-Process zebar -ErrorAction SilentlyContinue | ForEach-Object Id)
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object {
+        $_.CommandLine -match 'vim4all\\status\.json' -and $_.CommandLine -match 'while \(\$true\)' -and
+        $_.ParentProcessId -notin $zebars
+    }
+}
+
+function Restart-Zebar {
+    if (Get-Process zebar -ErrorAction SilentlyContinue) { taskkill /IM zebar.exe /T /F | Out-Null }
+    Start-Sleep -Milliseconds 500
+    Get-LeftoverFeeds | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Process $zebar
+}
+
+if ($Restart) { Restart-Zebar; exit }
+
+if (Get-LeftoverFeeds) {
+    Restart-Zebar
+    Add-Content -Path $log -Value ('{0:yyyy-MM-dd HH:mm:ss}  leftover status feed cleared, Zebar restarted' -f (Get-Date))
+}
+
 $last = [datetime]::MinValue
 & $cli sub -e monitor_added monitor_updated monitor_removed | ForEach-Object {
     if (((Get-Date) - $last).TotalSeconds -lt $quiet) { return }
     Start-Sleep -Seconds $settle
     $last = Get-Date
     if (Test-BarsInPlace) { return }
-    Get-Process zebar -ErrorAction SilentlyContinue | Stop-Process -Force
-    Start-Sleep -Milliseconds 500
-    Start-Process $zebar
+    Restart-Zebar
     $last = Get-Date
     Add-Content -Path $log -Value ('{0:yyyy-MM-dd HH:mm:ss}  display changed, bar out of place, Zebar restarted' -f $last)
 }

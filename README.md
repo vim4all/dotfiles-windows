@@ -81,7 +81,7 @@ of `1` `oem_tilde`, or `oem_8` on a UK layout. Not `minus`, `/`, `oem_2` or `oem
 | `focus-last.ps1` | `Alt + Esc`; `-Daemon` at start | jumps to the previously focused window (skips minimized and closed ones); the daemon records GlazeWM's focus events |
 | `focus-mode.ps1` | `Alt + Shift + F` | focus mode on / off (`on`, `off`, `status`) |
 | `desk-lib.ps1` | the three above | shared: toasts, Do Not Disturb, the WSL Pomodoro, focus mode |
-| `zebar-follow-monitors.ps1` | GlazeWM at start (hidden) | Zebar places its bar only once, so after waking from standby or a display change it could sit mid-screen. This restarts Zebar on GlazeWM's monitor events; log in `~\.glzr\zebar\restarts.log` |
+| `zebar-follow-monitors.ps1` | GlazeWM at start (hidden) | Zebar places its bar only once, so after waking from standby or a display change it could sit mid-screen. This restarts Zebar on GlazeWM's monitor events, along with the bar's helpers (one left behind keeps port 6124 and the next bar stays empty); log in `~\.glzr\zebar\restarts.log` |
 | `restore-minimized.ps1` | `Alt + -` | brings back a minimized window: current workspace first, else any (and goes there) |
 | `obsidian-toggle.ps1` | `Alt + O` | starts Obsidian if needed; shows it on the current workspace floating and centred, or hides it (minimize) if it is already shown there |
 | `media-play-pause.ps1` | `Alt + Shift + M` | presses the Play/Pause media key |
@@ -167,4 +167,4 @@ and Zebar's library into `bar.js`, which is committed. So the bar starts with no
 (Zebar restarts it after every wake, often before Wi-Fi is back) and nothing compiles in
 the page. `install.ps1` links the folder into `~\.glzr\zebar` and points Zebar's
 `settings.json` at it, so edits in the repo show after restarting Zebar (a GlazeWM
-reload does not restart it; `taskkill /IM zebar.exe` and run `zebar`, or restart GlazeWM).
+reload does not restart it; run `glazewm\scripts\zebar-follow-monitors.ps1 -Restart`, or restart GlazeWM).
