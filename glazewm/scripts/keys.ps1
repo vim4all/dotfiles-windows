@@ -30,9 +30,9 @@ foreach ($l in $lines) {
         $where = if ($section -eq 'binding_modes') { "mode: $mode" } else { $group }
         foreach ($k in $keys) {
             $pretty = ($k -split '\+' | ForEach-Object {
-                switch ($_) { 'oem_minus' {'-'} 'oem_plus' {'='} 'oem_3' {'`'} 'oem_8' {'`'} 'oem_comma' {','} 'oem_period' {'.'} default { $_.Substring(0,1).ToUpper() + $_.Substring(1) } }
+                switch ($_) { 'oem_minus' {'-'} 'oem_plus' {'='} 'oem_tilde' {'`'} 'oem_question' {'/'} 'oem_8' {'`'} 'oem_comma' {','} 'oem_period' {'.'} default { $_.Substring(0,1).ToUpper() + $_.Substring(1) } }
             }) -join '+'
-            # One row per key: Alt+` is bound twice (oem_3 and oem_8)
+            # One row per key: Alt+` is bound twice (oem_tilde and oem_8)
             if (-not ($rows | Where-Object { $_.Key -eq $pretty -and $_.Group -eq $where })) {
                 $rows.Add([pscustomobject]@{ Key = $pretty; Does = $text; Group = $where })
             }

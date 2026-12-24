@@ -245,9 +245,11 @@ keybindings:
   # i3: $mod+Shift+v greenclip → Windows clipboard history (Win+V)
   - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\clipboard-history.ps1"']
     bindings: ['alt+shift+v']
-  # i3: $mod+slash keys → this list of keys (type to filter)
+  # i3: $mod+slash keys → this list of keys (type to filter).
+  # oem_question, not '/': GlazeWM looks a bare character up in the active layout,
+  # and on Ukrainian '/' needs Shift, which stops the WM from starting.
   - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\keys.ps1"']
-    bindings: ['alt+/']
+    bindings: ['alt+oem_question']
   # i3: $mod+Shift+x lock.sh → lock the PC
   - commands: ['shell-exec rundll32.exe user32.dll,LockWorkStation']
     bindings: ['alt+shift+x']

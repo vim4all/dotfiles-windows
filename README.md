@@ -67,9 +67,11 @@ GlazeWM bug with `toggle_workspace_on_refocus` (glazewm#1397). After a config re
 (`Alt+Shift+C`) the rules run again for open windows, so an empty `10: sys` shows on the
 bar until you next switch workspace.
 
-Key names: GlazeWM ignores names it doesn't know, without an error. The minus key is
-`oem_minus` (not `minus`), slash is the literal `/` (not `oem_2`), and the key left of
-`1` is `oem_8` on a UK layout.
+Key names: one name GlazeWM doesn't know stops it from starting (the reason is in
+`~/.glzr/glazewm/errors.log`). Bare punctuation such as `/` is looked up in the keyboard
+layout active at launch, so it can work in English and fail in Ukrainian. Use the names
+that don't depend on the layout: `oem_minus`, `oem_question` (slash), and for the key left
+of `1` `oem_tilde`, or `oem_8` on a UK layout. Not `minus`, `/`, `oem_2` or `oem_3`.
 
 `glazewm/scripts/` (found through `GLAZEWM_CONFIG_PATH`, set by `install.ps1`):
 
