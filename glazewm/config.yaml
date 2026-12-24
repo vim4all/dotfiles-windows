@@ -237,9 +237,11 @@ keybindings:
 
   # ── System (i3's scripts → Windows' own tools) ──────────────
   # i3: $mod+grave toggle-kbd.py → next keyboard layout. The key left of 1 is
-  # oem_8 on UK layouts and oem_3 on US / Ukrainian / Polish ones.
+  # oem_8 on UK layouts and VK_OEM_3 on US / Ukrainian / Polish ones, which
+  # GlazeWM calls oem_tilde ('oem_3' is not a GlazeWM key name: it stops the WM
+  # from starting).
   - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\layout-next.ps1"']
-    bindings: ['alt+oem_3', 'alt+oem_8']
+    bindings: ['alt+oem_tilde', 'alt+oem_8']
   # i3: $mod+Shift+v greenclip → Windows clipboard history (Win+V)
   - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File "%GLAZEWM_CONFIG_PATH%\..\scripts\clipboard-history.ps1"']
     bindings: ['alt+shift+v']
